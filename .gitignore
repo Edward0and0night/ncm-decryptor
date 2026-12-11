@@ -1,0 +1,40 @@
+# ---- 产物：不进仓库（只挂 Release 页）----
+*.exe
+build/
+dist/
+*.spec
+
+# ---- Python 中间产物 ----
+__pycache__/
+__pycache
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# ---- 运行期生成物 ----
+*.log
+*.part
+*.tmp
+*.ncmclaim
+*.csvtmp
+
+# ---- 真实歌曲素材：绝不入库（版权）----
+# 仓库内只有合成样本构造器（tests/test_core.py 中的 build_ncm / make_flac_payload）
+NCM样本文件/
+解密测试输出/
+*.ncm
+*.lrc
+*.flac
+*.mp3
+!tests/fixtures/**
+
+# ---- 本地开发记录（含个人路径与内部过程）----
+开发资料/
+
+# ---- 编辑器 / 系统 ----
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store

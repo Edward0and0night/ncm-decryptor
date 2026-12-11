@@ -1,0 +1,12 @@
+# 运行依赖（Python 3.10+，开发实测于 3.12）
+# 使用下限而非精确钉版本：不同镜像/平台的可用版本差异较大，钉死会导致装不上。
+pycryptodome>=3.20
+customtkinter>=5.2
+soundfile>=0.12
+numpy>=1.24
+mutagen>=1.47
+pillow>=10.0
+windnd>=1.0.7
+
+# 打包（仅重建 EXE 时需要）
+pyinstaller>=6.0

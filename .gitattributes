@@ -1,0 +1,4 @@
+# Windows 批处理必须是 CRLF：cmd 解析 LF 的 .bat 会错行导致打包失败。
+# 未指定 eol 的其它文本按仓库默认（LF）处理。
+*.bat text eol=crlf
+*.cmd text eol=crlf
