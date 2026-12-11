@@ -10,7 +10,8 @@
 
 ## 下载即用（免安装 Python）
 
-到 [Releases](../../releases) 页下载 `NCM解密还原助手.exe`，双击即可。
+到 [Releases](https://github.com/Edward0and0night/ncm-decryptor/releases/latest) 页
+下载 `NCM-Decryptor-v1.0.0.exe`，双击即可（下载后可自行改名）。
 
 - 仅支持 **64 位 Windows**（Win10/11 实测，Win7 未验证）
 - 未做数字签名，SmartScreen/杀软提示时点「更多信息 → 仍要运行」
