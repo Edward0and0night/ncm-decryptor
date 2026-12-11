@@ -1016,6 +1016,63 @@ class TestRealSamplesEndToEnd(unittest.TestCase):
             self.assertEqual(int(row[size_i]), os.path.getsize(row[dst_i]))
 
 
+# ---------------- 打包 / 入口 回归 ----------------
+
+
+class TestEntryPointPackaging(unittest.TestCase):
+    """防止"EXE 打出来却缺模块"：入口必须在顶层 import，打包脚本必须给 --paths app。"""
+
+    def test_main_imports_gui_at_top_level(self):
+        """ncm_gui 必须在 main.py 的模块顶层导入。
+
+        PyInstaller 只收集分析期可见的顶层 import；写进函数里会被判成 delayed
+        而漏打包，产出的 EXE 启动即失败（rc=1）。
+        """
+        import ast
+        main_py = os.path.join(ROOT, "main.py")
+        self.assertTrue(os.path.exists(main_py), main_py)
+        tree = ast.parse(open(main_py, encoding="utf-8").read())
+        top_level = set()
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                for a in node.names:
+                    top_level.add(a.name.split(".")[0])
+            elif isinstance(node, ast.ImportFrom) and node.module:
+                top_level.add(node.module.split(".")[0])
+        self.assertIn("ncm_gui", top_level,
+                      "main.py 未在顶层 import ncm_gui，PyInstaller 会漏打包")
+
+    def test_build_script_passes_app_to_analysis_path(self):
+        """打包脚本必须把 app/ 加入分析路径，否则 "import ncm_gui" 解析不到。"""
+        bat = os.path.join(ROOT, "build_exe.bat")
+        self.assertTrue(os.path.exists(bat), bat)
+        text = open(bat, "rb").read().decode("gbk", "replace")
+        self.assertIn("--paths app", text)
+        self.assertIn("main.py", text)
+        # 打包后要有启动自检，避免"打出来不能启动"被当成成功
+        self.assertIn("--smoke", text)
+
+    def test_build_script_keeps_gbk_and_crlf(self):
+        """批处理必须保持 GBK + CRLF：UTF-8/LF 会让中文 cmd 解析出错。"""
+        raw = open(os.path.join(ROOT, "build_exe.bat"), "rb").read()
+        self.assertEqual(raw.count(b"\n") - raw.count(b"\r\n"), 0, "存在 LF 行")
+        self.assertTrue(raw.decode("gbk"), "无法按 GBK 解码")
+
+    def test_app_package_importable_without_cwd(self):
+        """从任意工作目录都能导入 app/ 下的模块（打包与运行都依赖这一点）。"""
+        code = (
+            "import sys, os;"
+            "root = sys.argv[1];"
+            "sys.path.insert(0, os.path.join(root, 'app'));"
+            "import ncm_gui, ncm_core;"
+            "print('IMPORT_OK')"
+        )
+        p = subprocess.run([sys.executable, "-c", code, ROOT],
+                           cwd=tempfile.gettempdir(), capture_output=True, timeout=120)
+        self.assertEqual(p.returncode, 0, p.stderr.decode("utf-8", "replace"))
+        self.assertIn(b"IMPORT_OK", p.stdout)
+
+
 # ---------------- 入口 ----------------
 
 

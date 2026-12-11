@@ -38,3 +38,5 @@ NCM样本文件/
 Thumbs.db
 desktop.ini
 .DS_Store
+# ---- 构建用虚拟环境 ----
+.venv/
